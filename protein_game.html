@@ -6,42 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Protein Folder Game | Qziist</title>
     <link rel="stylesheet" href="css/styles.css">
-    <style>
-        .game-container {
-            max-width: 800px;
-            margin: 2rem auto;
-            text-align: center;
-        }
-
-        #gameCanvas {
-            background: #f0f4f8;
-            border: 2px solid var(--color-primary);
-            border-radius: var(--radius-md);
-            cursor: pointer;
-        }
-
-        .score-board {
-            font-family: var(--font-heading);
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            color: var(--color-primary);
-        }
-    </style>
+    <script src="js/main.js" defer></script>
 </head>
 
 <body>
-    <header class="main-header">
-        <div class="container nav-container">
-            <a href="index.html" class="logo">
-                <img src="assets/images/qzist-transparent.png" alt="Qziist Logo">
-                <span>Qziist</span>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="game.html" class="nav-link active">Game</a>
-            </nav>
-        </div>
-    </header>
+    <header data-site-header></header>
 
     <section class="section">
         <div class="container">
@@ -52,13 +21,15 @@
 
             <div class="game-container">
                 <div class="score-board">Score: <span id="score">0</span></div>
-                <canvas id="gameCanvas" width="600" height="400"></canvas>
+                <canvas id="gameCanvas" class="game-canvas" width="600" height="400"></canvas>
                 <div style="margin-top: 1rem;">
                     <button class="btn btn-primary" onclick="startGame()">Start Game</button>
                 </div>
             </div>
         </div>
     </section>
+
+    <footer data-site-footer></footer>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
