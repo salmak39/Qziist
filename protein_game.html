@@ -61,8 +61,17 @@
     </section>
 
     <script>
+        function reportError(context, error) {
+            console.error(`[Protein Catcher] ${context}:`, error);
+            const board = document.querySelector('.score-board');
+            if (board) {
+                board.innerText = 'Game unavailable: ' + error.message;
+            }
+        }
+
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const scoreDisplay = document.getElementById('score');
         let score = 0;
         let gameLoop;
         let player = { x: 300, y: 350, width: 50, height: 50, color: '#0a192f' };
@@ -104,7 +113,7 @@
                     } else {
                         score -= 5;
                     }
-                    document.getElementById('score').innerText = score;
+                    scoreDisplay.innerText = score;
                     return false; // Remove caught object
                 }
                 return true;
@@ -123,18 +132,48 @@
             drawObjects();
         }
 
+        // Stop the loop on failure instead of throwing on every frame with nobody listening
+        function tick() {
+            try {
+                update();
+            } catch (error) {
+                clearInterval(gameLoop);
+                gameLoop = undefined;
+                reportError('game loop', error);
+            }
+        }
+
         function startGame() {
-            if (gameLoop) clearInterval(gameLoop);
-            score = 0;
-            fallingObjects = [];
-            gameLoop = setInterval(update, 1000 / 60);
+            try {
+                if (!canvas) {
+                    throw new Error('Missing #gameCanvas element');
+                }
+                if (!ctx) {
+                    throw new Error('Canvas 2D context is not available in this browser');
+                }
+                if (!scoreDisplay) {
+                    throw new Error('Missing #score element');
+                }
+
+                if (gameLoop) clearInterval(gameLoop);
+                score = 0;
+                scoreDisplay.innerText = score;
+                fallingObjects = [];
+                gameLoop = setInterval(tick, 1000 / 60);
+            } catch (error) {
+                reportError('startGame', error);
+            }
         }
 
         // Mouse controls
-        canvas.addEventListener('mousemove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            player.x = e.clientX - rect.left;
-        });
+        if (canvas) {
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                player.x = e.clientX - rect.left;
+            });
+        } else {
+            reportError('initialization', new Error('Missing #gameCanvas element'));
+        }
     </script>
 </body>
 
