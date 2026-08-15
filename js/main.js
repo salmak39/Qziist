@@ -3,10 +3,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     const navLinks = document.querySelector('.nav-links');
 
-    if (mobileMenuBtn) {
+    if (mobileMenuBtn && navLinks) {
         mobileMenuBtn.addEventListener('click', () => {
             navLinks.classList.toggle('active');
         });
+    } else if (mobileMenuBtn) {
+        console.error('Mobile menu button found but no ".nav-links" element to toggle; navigation will not open.');
     }
 
     // Active Link Highlighting

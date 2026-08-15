@@ -189,22 +189,69 @@ const scenes = [
     }
 ];
 
+// Error reporting: surface failures to the user instead of leaving a dead UI
+function reportError(context, error) {
+    console.error(`[Food Heroes] ${context}:`, error);
+
+    let banner = document.getElementById('fatal-error');
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'fatal-error';
+        banner.setAttribute('role', 'alert');
+        banner.style.cssText = 'position:fixed;inset-inline:0;top:0;z-index:9999;padding:12px 16px;' +
+            'background:#b00020;color:#fff;font-family:inherit;text-align:center;';
+        document.body.appendChild(banner);
+    }
+    banner.innerText = 'خطایی در بازی رخ داد. لطفاً صفحه را دوباره بارگذاری کنید.';
+}
+
+// Wraps an event handler so unexpected errors are logged and shown, never swallowed
+function guard(context, fn) {
+    return function guarded(...args) {
+        try {
+            return fn.apply(this, args);
+        } catch (error) {
+            reportError(context, error);
+        }
+    };
+}
+
+function requireElement(id) {
+    const element = document.getElementById(id);
+    if (!element) {
+        throw new Error(`Missing required element #${id}`);
+    }
+    return element;
+}
+
 // DOM Elements
-const startScreen = document.getElementById('start-screen');
-const gameScreen = document.getElementById('game-screen');
-const resultScreen = document.getElementById('result-screen');
-const endScreen = document.getElementById('end-screen');
-const sceneContainer = document.getElementById('scene-container');
-const resultContent = document.getElementById('result-content');
-const nextBtn = document.getElementById('next-btn');
+let startScreen;
+let gameScreen;
+let resultScreen;
+let endScreen;
+let sceneContainer;
+let resultContent;
+let nextBtn;
 
 // Initialization
-document.getElementById('start-btn').addEventListener('click', startGame);
-document.getElementById('restart-btn').addEventListener('click', resetGame);
-nextBtn.addEventListener('click', nextScene);
+try {
+    startScreen = requireElement('start-screen');
+    gameScreen = requireElement('game-screen');
+    resultScreen = requireElement('result-screen');
+    endScreen = requireElement('end-screen');
+    sceneContainer = requireElement('scene-container');
+    resultContent = requireElement('result-content');
+    nextBtn = requireElement('next-btn');
+
+    requireElement('start-btn').addEventListener('click', guard('startGame', startGame));
+    requireElement('restart-btn').addEventListener('click', guard('resetGame', resetGame));
+    nextBtn.addEventListener('click', guard('nextScene', nextScene));
+} catch (error) {
+    reportError('initialization', error);
+}
 
 function startGame() {
-    const nameInput = document.getElementById('player-name');
+    const nameInput = requireElement('player-name');
     if (nameInput.value.trim() === '') {
         alert('لطفاً نام خود را وارد کنید!');
         return;
@@ -222,14 +269,13 @@ function startGame() {
 
 // Improved loadScene - no side effects for end game here
 function loadScene(index) {
-    // Safety check
-    if (index >= scenes.length) {
-        return;
+    if (!Number.isInteger(index) || index < 0 || index >= scenes.length) {
+        throw new RangeError(`Cannot load scene ${index}: only ${scenes.length} scenes are defined`);
     }
 
     const scene = scenes[index];
-    document.getElementById('scene-number').innerText = index + 1;
-    document.getElementById('guide-text').innerText = scene.roboText;
+    requireElement('scene-number').innerText = index + 1;
+    requireElement('guide-text').innerText = scene.roboText;
 
     let html = `
         <h2 class="scene-title">${scene.title}</h2>
@@ -259,22 +305,31 @@ function loadScene(index) {
         });
         html += '</div>';
         html += `<button class="btn btn-primary submit-btn" onclick="submitMultiChoice()">تأیید انتخاب‌ها ✅</button>`;
+    } else {
+        throw new Error(`Scene ${scene.id} has unsupported type "${scene.type}"`);
     }
 
     sceneContainer.innerHTML = html;
 
     // Add entrance animation
     sceneContainer.style.opacity = '0';
-    setTimeout(() => {
+    setTimeout(guard('sceneFadeIn', () => {
         sceneContainer.style.transition = 'opacity 0.5s';
         sceneContainer.style.opacity = '1';
-    }, 50);
+    }), 50);
 }
 
 // Single Choice Logic
-window.makeChoice = function (choiceId) {
+window.makeChoice = guard('makeChoice', function (choiceId) {
     const scene = scenes[GameState.currentSceneIndex];
+    if (!scene || scene.type !== 'single-choice') {
+        throw new Error(`makeChoice called for non single-choice scene at index ${GameState.currentSceneIndex}`);
+    }
+
     const choice = scene.choices.find(c => c.id === choiceId);
+    if (!choice) {
+        throw new Error(`Unknown choice "${choiceId}" for scene ${scene.id}`);
+    }
 
     GameState.updateEnergy(choice.energyChange);
     GameState.updateHealth(choice.healthChange);
@@ -285,13 +340,13 @@ window.makeChoice = function (choiceId) {
     } else {
         showResult(false, choice.feedback, choice.lesson);
     }
-};
+});
 
 // Multi Choice Logic
 let selectedOptions = [];
 
-window.toggleOption = function (id) {
-    const el = document.getElementById(`opt-${id}`);
+window.toggleOption = guard('toggleOption', function (id) {
+    const el = requireElement(`opt-${id}`);
     if (selectedOptions.includes(id)) {
         selectedOptions = selectedOptions.filter(item => item !== id);
         el.classList.remove('selected');
@@ -299,11 +354,18 @@ window.toggleOption = function (id) {
         selectedOptions.push(id);
         el.classList.add('selected');
     }
-};
+});
 
-window.submitMultiChoice = function () {
+window.submitMultiChoice = guard('submitMultiChoice', function () {
     const scene = scenes[GameState.currentSceneIndex];
+    if (!scene || scene.type !== 'multi-select') {
+        throw new Error(`submitMultiChoice called for non multi-select scene at index ${GameState.currentSceneIndex}`);
+    }
+
     const targets = scene.requiredSelections;
+    if (!Array.isArray(targets)) {
+        throw new Error(`Scene ${scene.id} is missing requiredSelections`);
+    }
 
     // Check if all targets are selected and no extras
     const correctSelected = selectedOptions.filter(id => targets.includes(id)).length;
@@ -320,7 +382,7 @@ window.submitMultiChoice = function () {
         showResult(false, scene.failFeedback, scene.lesson);
     }
     selectedOptions = []; // Reset for next time if needed logic changes
-};
+});
 
 function showResult(success, message, lesson) {
     const title = success ? 'آفرین! 🎉' : 'ای وای! ⚠️';
@@ -357,10 +419,10 @@ function endGame(fromScreen = gameScreen) {
     // Determine which screen we are coming from (default to gameScreen if direct call, but usually resultScreen)
     switchScreen(fromScreen, endScreen);
 
-    document.getElementById('final-energy').innerText = GameState.energy + '%';
-    document.getElementById('final-health').innerText = GameState.health + '%';
+    requireElement('final-energy').innerText = GameState.energy + '%';
+    requireElement('final-health').innerText = GameState.health + '%';
 
-    const list = document.getElementById('lessons-list');
+    const list = requireElement('lessons-list');
     list.innerHTML = '';
     GameState.lessonsLearned.forEach(lesson => {
         const li = document.createElement('li');
@@ -368,15 +430,16 @@ function endGame(fromScreen = gameScreen) {
         list.appendChild(li);
     });
 
-    const endMsg = document.getElementById('end-message');
+    const endMsg = requireElement('end-message');
+    const endTitle = requireElement('end-title');
     if (GameState.health > 80 && GameState.energy > 80) {
-        document.getElementById('end-title').innerText = 'ماموریت موفق! 🏆';
+        endTitle.innerText = 'ماموریت موفق! 🏆';
         endMsg.innerText = `عالی بود کاپیتان ${GameState.playerName}! تو یک قهرمان واقعی سلامتی هستی.`;
     } else if (GameState.health > 40) {
-        document.getElementById('end-title').innerText = 'ماموریت انجام شد 👍';
+        endTitle.innerText = 'ماموریت انجام شد 👍';
         endMsg.innerText = `خوب بود کاپیتان ${GameState.playerName}، اما هنوز می‌تونی سالم‌تر باشی!`;
     } else {
-        document.getElementById('end-title').innerText = 'نیاز به تلاش بیشتر 🚑';
+        endTitle.innerText = 'نیاز به تلاش بیشتر 🚑';
         endMsg.innerText = `کاپیتان ${GameState.playerName}، سفینه آسیب زیادی دید. باید بیشتر مراقب تغذیه‌ت باشی!`;
     }
 }
@@ -387,13 +450,17 @@ function resetGame() {
 
 // Utility
 function switchScreen(from, to) {
+    if (!from || !to) {
+        throw new Error('switchScreen requires both a source and a target screen');
+    }
+
     from.classList.remove('active');
-    setTimeout(() => {
+    setTimeout(guard('switchScreen', () => {
         to.classList.add('active');
-    }, 100); // Small delay for smooth transition
+    }), 100); // Small delay for smooth transition
 }
 
 function updateStatusBar() {
-    document.getElementById('energy-bar').style.width = GameState.energy + '%';
-    document.getElementById('health-bar').style.width = GameState.health + '%';
+    requireElement('energy-bar').style.width = GameState.energy + '%';
+    requireElement('health-bar').style.width = GameState.health + '%';
 }
