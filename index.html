@@ -6,34 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Qziist | Project-Based Research & Training</title>
     <link rel="stylesheet" href="css/styles.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@500;700&display=swap"
-        rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="js/main.js" defer></script>
 </head>
 
 <body>
 
-    <!-- Modern Header -->
-    <header class="main-header">
-        <div class="nav-container">
-            <a href="index.html" class="logo">
-                <img src="assets/images/qzist-transparent.png" alt="Qziist Logo">
-                <span>Qziist</span>
-            </a>
-
-            <nav class="nav-links">
-                <a href="programs.html" class="nav-link">Programs</a>
-                <a href="projects.html" class="nav-link">Research Projects</a>
-                <a href="game.html" class="nav-link">Game</a>
-                <a href="about.html" class="nav-link">About</a>
-                <a href="contact.html" class="nav-btn">Apply Now</a>
-            </nav>
-
-            <!-- Mobile Menu Placeholder (Hook for JS) -->
-            <button class="mobile-menu-btn" style="display:none;"><i class="fas fa-bars"></i></button>
-        </div>
-    </header>
+    <header data-site-header></header>
 
     <!-- Hero Section -->
     <section class="hero-wrapper">
@@ -50,15 +28,13 @@
         </div>
     </section>
 
-    <!-- Partner/Logos (Optional flair) -->
-    <div style="background:white; padding: 1.5rem 0; border-bottom: 1px solid var(--color-gray-100);">
-        <div class="container"
-            style="display:flex; justify-content:center; gap:3rem; opacity:0.6; grayscale:1; flex-wrap:wrap;">
-            <!-- Just text placeholders for tools used -->
-            <span style="font-weight:700; font-size:1.2rem; color:#555;">PYMOL</span>
-            <span style="font-weight:700; font-size:1.2rem; color:#555;">GROMACS</span>
-            <span style="font-weight:700; font-size:1.2rem; color:#555;">AUTODOCK</span>
-            <span style="font-weight:700; font-size:1.2rem; color:#555;">CHIMERA</span>
+    <!-- Tools we train on -->
+    <div class="tool-strip">
+        <div class="container">
+            <span>PYMOL</span>
+            <span>GROMACS</span>
+            <span>AUTODOCK</span>
+            <span>CHIMERA</span>
         </div>
     </div>
 
@@ -126,92 +102,38 @@
     </section>
 
     <!-- Collaboration Steps (Visual Strip) -->
-    <section class="section" style="background-color: var(--color-primary); color:white;">
+    <section class="section section-inverted">
         <div class="container">
             <div class="section-header">
-                <h2 style="color:white;">How Qziist Works</h2>
+                <h2>How Qziist Works</h2>
             </div>
-            <div style="display:flex; justify-content:space-around; text-align:center; flex-wrap:wrap; gap:2rem;">
-                <div style="max-width:250px;">
-                    <i class="fas fa-file-signature"
-                        style="font-size:3rem; color:var(--color-secondary); margin-bottom:1rem;"></i>
-                    <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">1. Apply</h3>
-                    <p style="opacity:0.8;">Submit your interest and background for evaluation.</p>
+            <div class="step-strip">
+                <div class="step-strip-item">
+                    <i class="fas fa-file-signature"></i>
+                    <h3>1. Apply</h3>
+                    <p>Submit your interest and background for evaluation.</p>
                 </div>
-                <div style="max-width:250px;">
-                    <i class="fas fa-laptop-code"
-                        style="font-size:3rem; color:var(--color-secondary); margin-bottom:1rem;"></i>
-                    <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">2. Train</h3>
-                    <p style="opacity:0.8;">Gain necessary skills through intensive modules.</p>
+                <div class="step-strip-item">
+                    <i class="fas fa-laptop-code"></i>
+                    <h3>2. Train</h3>
+                    <p>Gain necessary skills through intensive modules.</p>
                 </div>
-                <div style="max-width:250px;">
-                    <i class="fas fa-flask"
-                        style="font-size:3rem; color:var(--color-secondary); margin-bottom:1rem;"></i>
-                    <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">3. Research</h3>
-                    <p style="opacity:0.8;">Join a project and generate real data.</p>
+                <div class="step-strip-item">
+                    <i class="fas fa-flask"></i>
+                    <h3>3. Research</h3>
+                    <p>Join a project and generate real data.</p>
                 </div>
-                <div style="max-width:250px;">
-                    <i class="fas fa-scroll"
-                        style="font-size:3rem; color:var(--color-secondary); margin-bottom:1rem;"></i>
-                    <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">4. Publish</h3>
-                    <p style="opacity:0.8;">Co-author scientific papers in reputable journals.</p>
+                <div class="step-strip-item">
+                    <i class="fas fa-scroll"></i>
+                    <h3>4. Publish</h3>
+                    <p>Co-author scientific papers in reputable journals.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="main-footer">
-        <div class="container">
-            <div class="footer-top">
-                <div class="footer-col">
-                    <div class="logo" style="color:white; margin-bottom:1rem;">
-                        <img src="assets/images/qzist-transparent.png" alt="Qziist"
-                            style="filter: brightness(0) invert(1);">
-                        <span>Qziist</span>
-                    </div>
-                    <p style="font-size:0.9rem; opacity:0.7;">
-                        Empowering the next generation of scientists through rigorous training and collaborative
-                        research.
-                    </p>
-                </div>
-                <div class="footer-col">
-                    <h3>Qziist</h3>
-                    <ul>
-                        <li><a href="about.html">About</a></li>
-                        <li><a href="programs.html">Programs</a></li>
-                        <li><a href="collaboration.html">How it Works</a></li>
-                        <li><a href="contact.html">Contact</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h3>Discover</h3>
-                    <ul>
-                        <li><a href="projects.html">Research Projects</a></li>
-                        <li><a href="hub.html">Knowledge Hub</a></li>
-                        <li><a href="ethics.html">Research Integrity</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h3>Connect</h3>
-                    <ul style="display:flex; gap:1rem;">
-                        <li><a href="#"><i class="fab fa-linkedin fa-lg"></i></a></li>
-                        <li><a href="#"><i class="fab fa-twitter fa-lg"></i></a></li>
-                        <li><a href="#"><i class="fab fa-researchgate fa-lg"></i></a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 Qziist Inc. All rights reserved.</p>
-                <div style="display:flex; gap:2rem;">
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Terms of Service</a>
-                </div>
-            </div>
-        </div>
-    </footer>
+    <footer data-site-footer></footer>
 
-    <script src="js/main.js"></script>
 </body>
 
 </html>

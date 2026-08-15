@@ -220,6 +220,20 @@ function startGame() {
     loadScene(0);
 }
 
+function setText(id, value) {
+    document.getElementById(id).innerText = value;
+}
+
+// Selectable card shared by single-choice and multi-select scenes
+function optionCard({ itemClass, emojiClass, textClass, id, handler, emoji, text }) {
+    return `
+                <div class="${itemClass}"${id ? ` id="${id}"` : ''} onclick="${handler}">
+                    <span class="${emojiClass}">${emoji}</span>
+                    <span class="${textClass}">${text}</span>
+                </div>
+            `;
+}
+
 // Improved loadScene - no side effects for end game here
 function loadScene(index) {
     // Safety check
@@ -228,8 +242,8 @@ function loadScene(index) {
     }
 
     const scene = scenes[index];
-    document.getElementById('scene-number').innerText = index + 1;
-    document.getElementById('guide-text').innerText = scene.roboText;
+    setText('scene-number', index + 1);
+    setText('guide-text', scene.roboText);
 
     let html = `
         <h2 class="scene-title">${scene.title}</h2>
@@ -239,23 +253,28 @@ function loadScene(index) {
     if (scene.type === 'single-choice') {
         html += '<div class="choices-container">';
         scene.choices.forEach(choice => {
-            html += `
-                <div class="choice-card" onclick="makeChoice('${choice.id}')">
-                    <span class="choice-emoji">${choice.emoji}</span>
-                    <span class="choice-text">${choice.text}</span>
-                </div>
-            `;
+            html += optionCard({
+                itemClass: 'choice-card',
+                emojiClass: 'choice-emoji',
+                textClass: 'choice-text',
+                handler: `makeChoice('${choice.id}')`,
+                emoji: choice.emoji,
+                text: choice.text
+            });
         });
         html += '</div>';
     } else if (scene.type === 'multi-select') {
         html += '<div class="multi-select-container">';
         scene.options.forEach(opt => {
-            html += `
-                <div class="food-item" id="opt-${opt.id}" onclick="toggleOption('${opt.id}')">
-                    <span class="food-emoji">${opt.emoji}</span>
-                    <span class="food-name">${opt.text}</span>
-                </div>
-            `;
+            html += optionCard({
+                itemClass: 'food-item',
+                emojiClass: 'food-emoji',
+                textClass: 'food-name',
+                id: `opt-${opt.id}`,
+                handler: `toggleOption('${opt.id}')`,
+                emoji: opt.emoji,
+                text: opt.text
+            });
         });
         html += '</div>';
         html += `<button class="btn btn-primary submit-btn" onclick="submitMultiChoice()">تأیید انتخاب‌ها ✅</button>`;
@@ -357,8 +376,8 @@ function endGame(fromScreen = gameScreen) {
     // Determine which screen we are coming from (default to gameScreen if direct call, but usually resultScreen)
     switchScreen(fromScreen, endScreen);
 
-    document.getElementById('final-energy').innerText = GameState.energy + '%';
-    document.getElementById('final-health').innerText = GameState.health + '%';
+    setText('final-energy', GameState.energy + '%');
+    setText('final-health', GameState.health + '%');
 
     const list = document.getElementById('lessons-list');
     list.innerHTML = '';
@@ -368,17 +387,32 @@ function endGame(fromScreen = gameScreen) {
         list.appendChild(li);
     });
 
-    const endMsg = document.getElementById('end-message');
+    const outcome = endOutcome();
+    setText('end-title', outcome.title);
+    setText('end-message', outcome.message);
+}
+
+function endOutcome() {
+    const captain = GameState.playerName;
+
     if (GameState.health > 80 && GameState.energy > 80) {
-        document.getElementById('end-title').innerText = 'ماموریت موفق! 🏆';
-        endMsg.innerText = `عالی بود کاپیتان ${GameState.playerName}! تو یک قهرمان واقعی سلامتی هستی.`;
-    } else if (GameState.health > 40) {
-        document.getElementById('end-title').innerText = 'ماموریت انجام شد 👍';
-        endMsg.innerText = `خوب بود کاپیتان ${GameState.playerName}، اما هنوز می‌تونی سالم‌تر باشی!`;
-    } else {
-        document.getElementById('end-title').innerText = 'نیاز به تلاش بیشتر 🚑';
-        endMsg.innerText = `کاپیتان ${GameState.playerName}، سفینه آسیب زیادی دید. باید بیشتر مراقب تغذیه‌ت باشی!`;
+        return {
+            title: 'ماموریت موفق! 🏆',
+            message: `عالی بود کاپیتان ${captain}! تو یک قهرمان واقعی سلامتی هستی.`
+        };
     }
+
+    if (GameState.health > 40) {
+        return {
+            title: 'ماموریت انجام شد 👍',
+            message: `خوب بود کاپیتان ${captain}، اما هنوز می‌تونی سالم‌تر باشی!`
+        };
+    }
+
+    return {
+        title: 'نیاز به تلاش بیشتر 🚑',
+        message: `کاپیتان ${captain}، سفینه آسیب زیادی دید. باید بیشتر مراقب تغذیه‌ت باشی!`
+    };
 }
 
 function resetGame() {
